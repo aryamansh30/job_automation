@@ -182,7 +182,27 @@ def main():
                 app_manager.process_google_jobs(google_url)
             
             if args.mode in ['intern-list', 'both']:
-                app_manager.process_intern_list("https://www.intern-list.com/")
+                # Determine default CSV path from config, if available
+                default_csv = None
+                try:
+                    default_csv = config.get('scrapers', {}).get('intern_list', {}).get('csv_path')
+                except AttributeError:
+                    default_csv = None
+
+                if default_csv:
+                    prompt = f"Enter path to CSV file for Intern List jobs (or press Enter for default: {default_csv}): "
+                else:
+                    prompt = "Enter path to CSV file for Intern List jobs (or press Enter for default: data/intern_list_jobs.csv): "
+                
+                csv_input = input(f"{Fore.YELLOW}{prompt}{Style.RESET_ALL}").strip()
+                
+                if csv_input:
+                    intern_list_source = csv_input
+                else:
+                    intern_list_source = default_csv or "data/intern_list_jobs.csv"
+                
+                logger.info(f"Using Intern List CSV source: {intern_list_source}")
+                app_manager.process_intern_list(intern_list_source)
             
             # Display summary
             app_manager.display_summary()
